@@ -104,7 +104,7 @@
     pen.fillRect(0, 0, stage.width, stage.height)
     pen.fillStyle = '#ffd43b'
     pen.fillRect(x, stage.height / 2 - 10, 20, 20)
-    if (fault('throws') && playing && x > 40) throw new Error('sample: the frame loop broke')
+    if (fault('throws') && playing) throw new Error('sample: the frame loop broke')
     requestAnimationFrame(frame)
   }
 
