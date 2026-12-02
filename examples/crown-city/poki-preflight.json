@@ -1,0 +1,94 @@
+{
+  "seed": {
+    "single-player-started": "1",
+    "taught": "1"
+  },
+  "ready": [
+    {
+      "click": {
+        "selector": "#play"
+      }
+    },
+    {
+      "waitForSdk": "gameplayStart"
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "pause and unpause",
+      "expect": "commercialBreak",
+      "steps": [
+        {
+          "waitMs": 1500
+        },
+        {
+          "click": {
+            "selector": "#settingstoggle"
+          }
+        },
+        {
+          "waitForSdk": "gameplayStop"
+        },
+        {
+          "waitMs": 600
+        },
+        {
+          "click": {
+            "selector": "#settingstoggle"
+          }
+        },
+        {
+          "waitForSdk": "gameplayStart"
+        }
+      ]
+    },
+    {
+      "name": "shop reward",
+      "from": "menu",
+      "expect": "rewardedBreak",
+      "steps": [
+        {
+          "click": {
+            "selector": "#shopopen"
+          }
+        },
+        {
+          "click": {
+            "selector": "#shopgrid [data-key].short"
+          }
+        },
+        {
+          "click": {
+            "selector": "#shopad"
+          }
+        },
+        {
+          "waitForSdk": "rewardedBreak"
+        }
+      ]
+    },
+    {
+      "name": "finish a round and play again",
+      "expect": "commercialBreak",
+      "timeoutMs": 240000,
+      "steps": [
+        {
+          "waitFor": "#result",
+          "timeoutMs": 200000
+        },
+        {
+          "waitMs": 2500
+        },
+        {
+          "click": {
+            "selector": "#resultagain"
+          }
+        },
+        {
+          "waitForSdk": "gameplayStart",
+          "timeoutMs": 15000
+        }
+      ]
+    }
+  ]
+}

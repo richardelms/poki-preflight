@@ -23,6 +23,8 @@ export type EventKind =
   | 'error'
   /** A scenario step the tool took. */
   | 'step'
+  /** What is showing changed: `animations`, `links`, `text-after-no-reward`. */
+  | 'screen'
   | 'note'
 
 export interface TimelineEvent {

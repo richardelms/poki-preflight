@@ -76,12 +76,32 @@
   }
 
   const PICTOGRAPH = /\p{Extended_Pictographic}/u
+  /** Emoji that say "a video plays": Poki's own guidelines draw the clapper. */
+  const VIDEO_PICTOGRAPH = /[\u{1F3AC}\u{1F3A5}\u{1F4F9}\u{1F39E}\u{1F4FD}\u{1F4FA}\u{25B6}\u{23F5}]/u
+  const VIDEO_WORD = /clapper|video|film|movie|rewarded|ad[-_ ]?icon|watch/i
+
+  /** What in a control is a picture and not words: images, and empty boxes drawn in CSS. */
+  const pictures = (target) => {
+    const found = []
+    for (const child of target.querySelectorAll('*')) {
+      const drawn = child.matches('img, svg, picture, canvas') || (!child.textContent.trim() && child.getBoundingClientRect().width >= 8)
+      if (!drawn || child.closest('svg') !== (child.matches('svg') ? child : null)) continue
+      found.push([child.localName, child.className && child.className.baseVal === undefined ? child.className : '', child.getAttribute('alt') || '', child.getAttribute('aria-label') || '', child.getAttribute('src') || ''].join(' '))
+    }
+    for (const pseudo of ['::before', '::after']) {
+      const style = getComputedStyle(target, pseudo)
+      if (style.content !== 'none' && style.content !== 'normal' && (/url\(/.test(style.content) || /url\(/.test(style.backgroundImage) || PICTOGRAPH.test(style.content))) found.push(`${pseudo} ${style.content}`)
+    }
+    if (/url\(/.test(getComputedStyle(target).backgroundImage)) found.push(`background ${getComputedStyle(target).backgroundImage}`)
+    return found
+  }
 
   const describe = (element) => {
     const target = control(element)
     if (!target) return null
     const text = (target.innerText || target.textContent || '').replace(/\s+/g, ' ').trim()
-    const style = getComputedStyle(target)
+    const drawn = pictures(target)
+    const names = [target.className && target.className.baseVal === undefined ? target.className : '', target.getAttribute('aria-label') || '', ...drawn].join(' ')
     return {
       selector: cssPath(target),
       tag: target.localName,
@@ -89,9 +109,9 @@
       rect: box(target),
       // A canvas is the whole game: what was clicked inside it cannot be read from the page.
       canvas: target.localName === 'canvas',
-      pictures: target.querySelectorAll('img, svg, picture, i[class], span[class*="icon" i], span[class*="clapper" i]').length,
-      pictograph: PICTOGRAPH.test(text),
-      backgroundImage: style.backgroundImage !== 'none'
+      pictures: drawn.length,
+      pictograph: PICTOGRAPH.test(text) || drawn.some(item => PICTOGRAPH.test(item)),
+      videoIcon: VIDEO_PICTOGRAPH.test(text) || drawn.some(item => VIDEO_PICTOGRAPH.test(item)) || VIDEO_WORD.test(names)
     }
   }
 
@@ -102,7 +122,11 @@
     const described = describe(event.target)
     const x = event.clientX ?? event.touches?.[0]?.clientX ?? null
     const y = event.clientY ?? event.touches?.[0]?.clientY ?? null
-    if (event.isTrusted) pp.lastPointer = { at, x, y, element: described }
+    if (event.isTrusted) {
+      // The words on screen as the press began, before any handler changed them: what a later message is new against.
+      const text = event.type === 'click' && pp.lastPointer ? pp.lastPointer.text : pp.visibleText()
+      pp.lastPointer = { at, x, y, element: described, node: control(event.target), text }
+    }
     pp.emit({ kind: 'input', name: event.type, detail: { trusted: event.isTrusted, x, y, target: described?.selector ?? '' } }, at)
   }
   for (const type of ['pointerdown', 'touchstart', 'click']) window.addEventListener(type, pointer, true)
@@ -194,24 +218,25 @@
     return [...seen]
   }
 
-  /** Animations that are running now on something a player can see. */
+  /** Animations that never end, running now on something a player can see, with the control each belongs to. */
   pp.animations = () => document.getAnimations()
     .filter(animation => animation.playState === 'running')
     .map(animation => {
       const effect = animation.effect
       const target = effect && effect.target
       const timing = effect && effect.getComputedTiming ? effect.getComputedTiming() : {}
+      const owner = target ? target.closest('button, a, [role="button"]') : null
       return {
-        name: animation.animationName || animation.transitionProperty || animation.id || 'animation',
-        kind: animation.animationName ? 'animation' : animation.transitionProperty ? 'transition' : 'script',
+        name: animation.animationName || animation.id || 'animation',
         target: target ? cssPath(target) + (effect.pseudoElement || '') : '',
+        control: owner ? cssPath(owner) : null,
+        controlText: owner ? (owner.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 60) : null,
         rect: target ? box(target) : null,
         visible: target ? visible(target) : false,
-        endless: timing.iterations === Infinity,
-        durationMs: typeof timing.duration === 'number' ? timing.duration : null
+        endless: timing.iterations === Infinity
       }
     })
-    .filter(animation => animation.visible)
+    .filter(animation => animation.visible && animation.endless)
 
   /** Every link in the page, with whether a player can see it. */
   pp.links = () => [...document.querySelectorAll('a[href]')].map(anchor => ({
@@ -242,4 +267,22 @@
   }
 
   pp.describe = describe
+  pp.visible = visible
+
+  /** The control at a point, for a press made by position. */
+  pp.describeAt = (x, y) => describe(document.elementFromPoint(x, y))
+
+  // What is on screen changes without the game saying so: a menu opens, a button starts to pulse. The screen is
+  // read a few times a second and reported when it differs, so rules can ask "what was showing then?".
+  let lastAnimations = ''
+  let lastLinks = ''
+  setInterval(() => {
+    if (!document.body) return
+    const animations = pp.animations()
+    const animationKey = animations.map(animation => `${animation.name}@${animation.target}`).sort().join('|')
+    if (animationKey !== lastAnimations) { lastAnimations = animationKey; pp.emit({ kind: 'screen', name: 'animations', detail: { list: animations } }) }
+    const links = pp.links().filter(link => link.visible)
+    const linkKey = links.map(link => `${link.selector}=${link.href}`).sort().join('|')
+    if (linkKey !== lastLinks) { lastLinks = linkKey; pp.emit({ kind: 'screen', name: 'links', detail: { list: links } }) }
+  }, 300)
 })()

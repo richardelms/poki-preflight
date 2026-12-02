@@ -53,7 +53,14 @@ export interface Rect { x: number, y: number, left: number, top: number, width: 
 export type Target = { selector: string } | { x: number, y: number }
 
 /** A screenshot taken just before a press, kept so the thing pressed can be shown as it looked. */
-export interface Shot { at: number, png: Buffer, x: number, y: number }
+export interface Shot {
+  at: number
+  png: Buffer
+  x: number
+  y: number
+  /** What the page says was under the press: the control's selector, text and box. */
+  element: Json
+}
 
 const KEYS: Record<string, [key: string, code: number]> = {
   Space: [' ', 32],
@@ -127,6 +134,11 @@ export class Session {
     }
     const config = { ads: options.ads ?? {}, seed: options.seed ?? null, blockStorage: options.blockStorage === true }
     await tab.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__ppConfig = ${JSON.stringify(config)};\n${PROBE}` })
+  }
+
+  /** Bytes of the build sent to this run's page, reported by the run's own server. */
+  served (path: string, bytes: number, at: number): void {
+    if (this.opened !== 0) this.note({ kind: 'request', name: 'local', detail: { path, bytes } }, at)
   }
 
   /** Opens the build. Poki passes a game its context in the query string, so one is given here too. */
@@ -261,7 +273,8 @@ export class Session {
     const point = await this.point(target, timeoutMs)
     if (point === null) return false
     const { x, y } = point
-    this.shots.push({ at: this.stamp(Date.now()), png: await this.screenshot(), x, y })
+    const element = await this.js(`window.__pp ? window.__pp.describeAt(${x}, ${y}) : null`).catch(() => null)
+    this.shots.push({ at: this.stamp(Date.now()), png: await this.screenshot(), x, y, element })
     if (this.shots.length > 12) this.shots.shift()
     this.cursor = this.timeline.events.length
     if (this.viewport.mobile) {

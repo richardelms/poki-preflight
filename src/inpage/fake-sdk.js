@@ -52,13 +52,23 @@
     const id = ++count
     const overlapping = pp.inBreak !== null
     // What the player pressed to ask for it, for the rules about how a rewarded offer looks.
-    const trigger = pp.lastPointer ? { ageMs: Math.round(performance.timeOrigin + performance.now() - pp.lastPointer.at), x: pp.lastPointer.x, y: pp.lastPointer.y, element: pp.lastPointer.element } : null
+    const pressed = pp.lastPointer
+    const trigger = pressed ? { ageMs: Math.round(performance.timeOrigin + performance.now() - pressed.at), x: pressed.x, y: pressed.y, element: pressed.element } : null
     pp.emit({ kind: 'ad', name: 'requested', detail: { id, type, outcome, overlapping, trigger } })
     return settled().then(() => new Promise((resolve, reject) => {
       pp.inBreak = type
       const finish = (result, failed) => {
         pp.inBreak = null
         pp.emit({ kind: 'ad', name: 'finished', detail: { id, type, outcome, result: failed ? 'rejected' : result ?? null } })
+        // No reward was given: once the game has settled, note any words that were not on screen before the press.
+        if (type === 'rewarded' && result !== true && pressed && pp.visibleText) {
+          const numberless = (text) => text.replace(/\d+/g, '#')
+          const before = new Set((pressed.text || []).map(numberless))
+          setTimeout(() => {
+            const added = pp.visibleText().filter(text => !before.has(numberless(text)))
+            pp.emit({ kind: 'screen', name: 'text-after-no-reward', detail: { id, added, offerStillShown: !!(pressed.node && pp.visible(pressed.node)) } })
+          }, 700)
+        }
         if (failed) reject(new Error('poki-preflight: scripted ad failure'))
         else resolve(result)
       }
