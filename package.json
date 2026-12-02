@@ -13,7 +13,7 @@
   ],
   "scripts": {
     "cli": "tsx src/cli.ts",
-    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && node -e \"require('node:fs').cpSync('src/inpage','dist/inpage',{recursive:true})\"",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "lint": "eslint ."
@@ -33,5 +33,19 @@
   "engines": {
     "node": ">=22"
   },
-  "packageManager": "pnpm@11.24.0"
+  "packageManager": "pnpm@11.24.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/richardelms/poki-preflight.git"
+  },
+  "keywords": [
+    "poki",
+    "web games",
+    "html5 games",
+    "qa",
+    "testing",
+    "agents",
+    "cli"
+  ],
+  "author": "Richard Elms"
 }

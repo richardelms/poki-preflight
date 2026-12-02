@@ -9,8 +9,6 @@
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,
     "skipLibCheck": true,
-    "allowJs": true,
-    "checkJs": false,
     "noEmit": true
   },
   "include": ["src", "test"]

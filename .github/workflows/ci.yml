@@ -25,4 +25,5 @@ jobs:
       # The runner image ships Chrome, which the sample-game tests drive.
       - run: pnpm test
       - run: pnpm build
-      - run: node dist/cli.js rules --format json > /dev/null
+      # The package as published must work, not only the sources.
+      - run: node dist/cli.js check fixtures/sample-game --config fixtures/sample-game/poki-preflight.json --quiet > /dev/null
