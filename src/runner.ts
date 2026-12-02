@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { Browser } from './browser/chrome.js'
 import { Session, sleep, VIEWPORTS, type Shot, type Viewport } from './browser/session.js'
 import type { Config, Scenario } from './config.js'
-import { breaks, type BuildEvidence, type Evidence, type Offer, type RunEvidence, type RunKind } from './evidence.js'
+import { breaks, type BuildEvidence, type Evidence, type Layout, type Offer, type RunEvidence, type RunKind } from './evidence.js'
 import type { Build } from './package/open.js'
 import { colourStats, crop, decodePng, encodePng } from './png.js'
 import { runSteps, type Step, type StepResult } from './scenario.js'
@@ -23,6 +23,7 @@ interface Plan {
   /** Steps taken once the game has loaded. */
   steps: Step[]
   blockStorage: boolean
+  viewport?: string
   /** How long to watch after the last step. */
   dwellMs: number
   timeoutMs: number
@@ -45,6 +46,10 @@ export function planRuns (config: Config, only?: string[]): Plan[] {
     { id: 'load', kind: 'passive', ads: 'fill', steps: [], blockStorage: false, dwellMs: 2500, timeoutMs: 20000 },
     { id: 'load-storage-blocked', kind: 'storage-blocked', ads: 'fill', steps: [], blockStorage: true, dwellMs: 1000, timeoutMs: 20000 }
   ]
+  // The other sizes Poki frames a game at, and a phone both ways up: load only, to see that the page fits.
+  for (const viewport of ['desktop-medium', 'desktop-small', 'phone-portrait', 'phone-landscape']) {
+    plans.push({ id: `fit-${viewport}`, kind: 'viewport', ads: 'fill', steps: [], blockStorage: false, viewport, dwellMs: 1200, timeoutMs: 20000 })
+  }
   const ready = config.ready ?? []
   if (ready.length > 0) plans.push({ id: 'play', kind: 'play', ads: 'fill', steps: ready, blockStorage: false, dwellMs: 2500, timeoutMs: 30000 })
   for (const scenario of config.scenarios ?? []) {
@@ -87,7 +92,7 @@ function cropOf (shot: Shot, viewport: Viewport): { png: Buffer, colours: Return
 }
 
 async function runOne (browser: Browser, build: Build, config: Config, plan: Plan, options: RunnerOptions): Promise<RunEvidence> {
-  const viewport = VIEWPORTS['desktop-large'] as Viewport
+  const viewport = VIEWPORTS[plan.viewport ?? 'desktop-large'] as Viewport
   const dir = join(options.outDir, plan.id)
   mkdirSync(dir, { recursive: true })
   let session: Session | undefined
@@ -117,6 +122,7 @@ async function runOne (browser: Browser, build: Build, config: Config, plan: Pla
       if (plan.ads !== 'hang') await active.waitForBreakEnd(12000)
     }
     await sleep(plan.dwellMs)
+    const layout: Layout | null = await active.js('window.__pp ? window.__pp.layout() : null').catch(() => null)
     const png = await active.screenshot().catch(() => null)
     if (png !== null) { screenshot = join(dir, 'end.png'); writeFileSync(screenshot, png) }
 
@@ -133,6 +139,7 @@ async function runOne (browser: Browser, build: Build, config: Config, plan: Pla
       steps,
       loaded,
       offers: [],
+      ...(layout !== null ? { layout } : {}),
       ...(screenshot !== undefined ? { screenshot } : {})
     }
 

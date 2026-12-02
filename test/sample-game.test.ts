@@ -49,6 +49,7 @@ const FAULTS: Array<[fault: string, rule: string, status: string]> = [
   ['package-link', 'links.into-package', 'fail'],
   ['plain-external-link', 'links.external-via-sdk', 'warn'],
   ['pulsing-button', 'ui.still-buttons', 'warn'],
+  ['fixed-size', 'display.fits-frame', 'fail'],
   ['external-font', 'network.no-external-requests', 'fail'],
   ['throws', 'runtime.no-errors', 'fail'],
   ['storage-crash', 'storage.blocked-ok', 'fail']

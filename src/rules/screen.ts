@@ -62,6 +62,34 @@ export const screenRules: Rule[] = [
     }
   },
   {
+    id: 'display.fits-frame',
+    title: 'The game fills its frame without scrolling at Poki\'s three desktop sizes and on a phone.',
+    source: { kind: 'doc', url: REQUIREMENTS, quote: '16:9 aspect ratio. Your game must scale to cover the full canvas. Scale proportionally to 640x360, 836x470, or 1031x580.' },
+    fix: 'Size the game to the window, not to fixed pixels: fill 100% of the width and height, keep overflow hidden on html and body, and re-lay out on resize.',
+    check: ({ runs }) => {
+      const measured = runs.filter(run => run.layout !== undefined && run.loaded && (run.kind === 'viewport' || run.kind === 'passive'))
+      return {
+        exercised: measured.length > 0,
+        why: 'No run finished loading.',
+        problems: each(measured, run => {
+          const layout = run.layout
+          if (layout === undefined) return []
+          const { viewport, scroll } = layout
+          const problems: Problem[] = []
+          const image = run.screenshot !== undefined ? { image: run.screenshot } : {}
+          if (scroll.width > viewport.width + 1 || scroll.height > viewport.height + 1) {
+            problems.push({ severity: 'fail', message: `At ${viewport.width}×${viewport.height} (${run.viewport}) the page is ${scroll.width}×${scroll.height}, so it scrolls.`, key: `scroll:${run.viewport}`, evidence: { ...image, details: { viewport, page: scroll } } })
+          }
+          const cut = layout.canvases.find(canvas => canvas.x + canvas.width > viewport.width + 1 || canvas.y + canvas.height > viewport.height + 1 || canvas.x < -1 || canvas.y < -1)
+          if (cut !== undefined) {
+            problems.push({ severity: 'warn', message: `At ${viewport.width}×${viewport.height} (${run.viewport}) a canvas runs outside the frame, so part of the game may be cut off.`, key: `cut:${run.viewport}`, evidence: { ...image, question: 'Is anything the player needs cut off at the edges of this screenshot?', details: { viewport, canvas: cut } } })
+          }
+          return problems
+        })
+      }
+    }
+  },
+  {
     id: 'ui.still-buttons',
     title: 'Buttons do not pulse or move endlessly on menus, pause and results screens.',
     source: {

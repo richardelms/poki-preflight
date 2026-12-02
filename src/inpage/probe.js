@@ -252,9 +252,11 @@
   /** Whether the page fits its frame, and where the game's canvases are. */
   pp.layout = () => {
     const root = document.documentElement
+    const body = document.body || root
     return {
       viewport: { width: innerWidth, height: innerHeight },
-      scroll: { width: root.scrollWidth, height: root.scrollHeight },
+      // The page can scroll as a whole, or its body can scroll inside it: either way the game does not fit.
+      scroll: { width: Math.max(root.scrollWidth, body.scrollWidth), height: Math.max(root.scrollHeight, body.scrollHeight) },
       canvases: [...document.querySelectorAll('canvas')].filter(visible).map(box)
     }
   }

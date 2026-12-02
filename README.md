@@ -128,7 +128,7 @@ passed.
 
 With no config, the tool loads the game and checks what that shows: the SDK is loaded, loading finishes, play is
 not reported before the player does anything, nothing is fetched from other hosts, the game survives blocked
-storage, and the package itself is sound.
+storage, it fits Poki's frame sizes, and the package itself is sound.
 
 To check ad breaks and rewarded offers it has to get to them. `poki-preflight.json` says how:
 
@@ -215,6 +215,7 @@ reads its colour from the pixels of a screenshot taken just before the press.
 | `links.into-package` | No link a player can press opens a file from the game package. | Poki QA review |
 | `links.external-via-sdk` | Links that leave the game open through `PokiSDK.openExternalLink()`. | [Poki guide](https://developers.poki.com/guide/requirements-quality) |
 | `ui.still-buttons` | Buttons do not pulse or move endlessly on menus, pause and results screens. | Poki QA review |
+| `display.fits-frame` | The game fills its frame without scrolling at Poki's three desktop sizes and on a phone. | [Poki guide](https://developers.poki.com/guide/requirements-quality) |
 | `package.index-html` | `index.html` is at the root of the package. | Poki CLI |
 | `package.no-dev-files` | No source maps, TypeScript sources or system files are in the package. | own check |
 | `package.relative-urls` | HTML and CSS refer to the package's files by relative paths. | own check |

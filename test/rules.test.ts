@@ -168,6 +168,23 @@ describe('screen', () => {
   })
 })
 
+describe('display', () => {
+  const at = (width: number, height: number, scroll: [number, number], canvas?: [number, number]) => run(loaded(), {
+    kind: 'viewport',
+    viewport: 'desktop-small',
+    layout: { viewport: { width, height }, scroll: { width: scroll[0], height: scroll[1] }, canvases: canvas !== undefined ? [{ x: 0, y: 0, width: canvas[0], height: canvas[1] }] : [] }
+  })
+
+  it('fails a page that scrolls in its frame', () => {
+    expect(status('display.fits-frame', [at(640, 360, [640, 360], [640, 360])])).toBe('pass')
+    expect(status('display.fits-frame', [at(640, 360, [1280, 720])])).toBe('fail')
+  })
+
+  it('warns when a canvas runs outside the frame without scrolling', () => {
+    expect(status('display.fits-frame', [at(640, 360, [640, 360], [800, 450])])).toBe('warn')
+  })
+})
+
 describe('package', () => {
   it('needs index.html at the root', () => {
     expect(status('package.index-html', [], build({ files: [{ path: 'game/index.html', bytes: 10 }] }))).toBe('fail')

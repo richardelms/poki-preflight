@@ -16,7 +16,15 @@ export interface BuildEvidence {
   text: Record<string, string>
 }
 
-export type RunKind = 'passive' | 'storage-blocked' | 'play' | 'scenario'
+export type RunKind = 'passive' | 'storage-blocked' | 'viewport' | 'play' | 'scenario'
+
+/** How the page sat in its frame at the end of a run. */
+export interface Layout {
+  viewport: { width: number, height: number }
+  /** The size of everything the page lays out: larger than the viewport means it scrolls. */
+  scroll: { width: number, height: number }
+  canvases: Array<{ x: number, y: number, width: number, height: number }>
+}
 
 /** What the thing pressed to ask for a rewarded break looked like. */
 export interface Offer {
@@ -47,6 +55,7 @@ export interface RunEvidence {
   /** Whether `gameLoadingFinished` was seen before the run gave up waiting. */
   loaded: boolean
   offers: Offer[]
+  layout?: Layout
   /** Paths of what the run left on disk. */
   screenshot?: string
   timelineFile?: string

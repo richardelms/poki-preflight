@@ -110,6 +110,10 @@
 
   // ---------------------------------------------------------------- start
 
+  if (fault('fixed-size')) {
+    Object.assign(stage.style, { position: 'static', width: '1280px', height: '720px' })
+    document.documentElement.style.overflow = document.body.style.overflow = 'auto'
+  }
   if (fault('green-reward')) $('watch').classList.add('green')
   if (fault('no-icon')) $('watchicon').remove()
   if (fault('pulsing-button')) $('watch').classList.add('pulse')
