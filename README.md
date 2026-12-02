@@ -27,7 +27,7 @@ This tool looks for those, so a review round is spent on the game and not on the
 
 ## Proven on a released game
 
-Crown City, a game live on Poki, went through four rounds of Poki QA between versions 1.0.4 and 1.0.7. Run against
+[Crown City](https://poki.com/en/g/crown-city), a game live on Poki, went through four rounds of Poki QA between versions 1.0.4 and 1.0.7. Run against
 the exact packages that were uploaded, the tool flags what QA raised on each one, and stops flagging it in the
 release that fixed it:
 
