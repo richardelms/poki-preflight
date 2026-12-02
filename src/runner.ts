@@ -71,6 +71,16 @@ export function planRuns (config: Config, only?: string[]): Plan[] {
   return plans
 }
 
+/** A promise's value, or null if it takes longer than `ms`. The timer is cleared, so it never holds the process open. */
+async function within<T> (promise: Promise<T>, ms: number): Promise<T | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  try {
+    return await Promise.race([promise, new Promise<null>(resolve => { timer = setTimeout(() => resolve(null), ms) })])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 /** The piece of a screenshot that shows the thing pressed. */
 function cropOf (shot: Shot, viewport: Viewport): { png: Buffer, colours: ReturnType<typeof colourStats> } | null {
   try {
@@ -112,7 +122,7 @@ async function runOne (browser: Browser, build: Build, config: Config, plan: Pla
     loaded = await active.waitForSdk('gameLoadingFinished', config.loadTimeoutMs ?? 30000) !== null
     if (loaded && plan.steps.length > 0) {
       // A scenario that hangs (a scripted ad that never ends, a round that never finishes) is cut off, not waited on.
-      const finished = await Promise.race([runSteps(active, plan.steps), sleep(plan.timeoutMs).then(() => null)])
+      const finished = await within(runSteps(active, plan.steps), plan.timeoutMs)
       if (finished === null) {
         active.note({ kind: 'note', name: `scenario cut off after ${plan.timeoutMs / 1000} s` })
         steps = [{ step: plan.steps.at(-1) as Step, ok: false, problem: `the scenario did not finish in ${plan.timeoutMs / 1000} s` }]
