@@ -33,7 +33,7 @@ export interface TimelineEvent {
   kind: EventKind
   name: string
   // What each kind carries is read where it is used.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
   detail?: Record<string, any>
 }
 

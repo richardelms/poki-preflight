@@ -89,6 +89,31 @@
           "timeoutMs": 15000
         }
       ]
+    },
+    {
+      "name": "double coins on results",
+      "expect": "rewardedBreak",
+      "ads": [
+        "fill"
+      ],
+      "timeoutMs": 240000,
+      "steps": [
+        {
+          "waitFor": "#result",
+          "timeoutMs": 200000
+        },
+        {
+          "waitMs": 2500
+        },
+        {
+          "click": {
+            "selector": "#resultbonus"
+          }
+        },
+        {
+          "waitForSdk": "rewardedBreak"
+        }
+      ]
     }
   ]
 }

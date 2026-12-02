@@ -114,7 +114,7 @@ export const sdkRules: Rule[] = [
   {
     id: 'sdk.measure-arguments',
     title: 'Every measure() call has arguments the SDK accepts.',
-    source: { kind: 'sdk', url: 'https://developers.poki.com/guide/game-events', quote: 'Do not use / or ^ in category, what, or action.', note: "The SDK script itself also requires the first two arguments, allows only A-Z, a-z, 0-9, space and - _ : . + |, and at most two numeric values across the three. It logs an error and drops the event otherwise." },
+    source: { kind: 'sdk', url: 'https://developers.poki.com/guide/game-events', quote: 'Do not use / or ^ in category, what, or action.', note: 'The SDK script itself also requires the first two arguments, allows only A-Z, a-z, 0-9, space and - _ : . + |, and at most two numeric values across the three. It logs an error and drops the event otherwise.' },
     fix: 'Use fixed words for category, what and action. Put varying numbers into bands (for example "3-5s") instead of raw values.',
     check: ({ runs }) => {
       const measured = runs.filter(run => sdkCalls(run, 'measure').length > 0)

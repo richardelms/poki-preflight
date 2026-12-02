@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 // The DevTools protocol is untyped here on purpose: its messages are read where they are used.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+
 export type Json = any
 
 const CANDIDATES = [

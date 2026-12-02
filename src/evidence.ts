@@ -73,7 +73,7 @@ export interface Break {
   result?: boolean | null | 'rejected'
   overlapping: boolean
   // What the page recorded about the press that asked for it.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
   trigger: Record<string, any> | null
 }
 

@@ -103,9 +103,9 @@ export class Session {
 
   static async open (browser: Browser, server: BuildServer, options: SessionOptions = {}): Promise<Session> {
     const viewport = options.viewport ?? VIEWPORTS['desktop-large'] as Viewport
-    let session: Session | undefined
-    const tab = await browser.tab((method, params, sessionId) => { session?.heard(method, params, sessionId) })
-    session = new Session(browser, tab, server, viewport)
+    const holder: { session?: Session } = {}
+    const tab = await browser.tab((method, params, sessionId) => { holder.session?.heard(method, params, sessionId) })
+    const session = holder.session = new Session(browser, tab, server, viewport)
     await session.prepare(options)
     return session
   }
@@ -165,11 +165,11 @@ export class Session {
         this.timeline.add({ ...event, t: this.stamp(event.t) })
       } catch { /* not ours */ }
     } else if (method === 'Fetch.requestPaused') {
-      void this.route(params, sessionId)
+      this.route(params, sessionId).catch(() => {})
     } else if (method === 'Target.attachedToTarget') {
       this.browser.adopt(params.sessionId, sessionId)
-      void this.browser.send('Fetch.enable', { patterns: [{ urlPattern: '*', requestStage: 'Request' }] }, params.sessionId).catch(() => {})
-      void this.browser.send('Runtime.runIfWaitingForDebugger', {}, params.sessionId).catch(() => {})
+      this.browser.send('Fetch.enable', { patterns: [{ urlPattern: '*', requestStage: 'Request' }] }, params.sessionId).catch(() => {})
+      this.browser.send('Runtime.runIfWaitingForDebugger', {}, params.sessionId).catch(() => {})
     } else if (method === 'Runtime.exceptionThrown') {
       const details = params.exceptionDetails
       this.note({ kind: 'error', name: 'uncaught', detail: { message: String(details.exception?.description ?? details.text).slice(0, 600) } })
