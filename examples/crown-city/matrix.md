@@ -7,4 +7,4 @@
 | `links.into-package` | ❌ fail | ❌ fail | ❌ fail | ✅ |
 | `links.external-via-sdk` | ✅ | ✅ | ✅ | ⚠️ warn |
 | `ui.still-buttons` | ⚠️ warn | ⚠️ warn | ✅ | ✅ |
-| every other rule (16) | ✅ | ✅ | ✅ | ✅ |
+| every other rule (17) | ✅ | ✅ | ✅ | ✅ |

@@ -40,7 +40,7 @@ release that fixed it:
 | `links.into-package` | ❌ fail | ❌ fail | ❌ fail | ✅ |
 | `ui.still-buttons` | ⚠️ warn | ⚠️ warn | ✅ | ✅ |
 | `links.external-via-sdk` | ✅ | ✅ | ✅ | ⚠️ warn |
-| every other rule (16) | ✅ | ✅ | ✅ | ✅ |
+| every other rule (17) | ✅ | ✅ | ✅ | ✅ |
 
 What QA asked for, from the game's release notes:
 

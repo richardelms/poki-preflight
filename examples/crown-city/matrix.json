@@ -11,28 +11,28 @@
       "fail": 6,
       "warn": 3,
       "review": 0,
-      "passed": 17,
+      "passed": 18,
       "notChecked": 0
     },
     "1.0.5": {
       "fail": 2,
       "warn": 3,
       "review": 0,
-      "passed": 20,
+      "passed": 21,
       "notChecked": 0
     },
     "1.0.6": {
       "fail": 1,
       "warn": 0,
       "review": 0,
-      "passed": 22,
+      "passed": 23,
       "notChecked": 0
     },
     "1.0.7": {
       "fail": 0,
       "warn": 1,
       "review": 0,
-      "passed": 22,
+      "passed": 23,
       "notChecked": 0
     }
   },
@@ -294,6 +294,22 @@
         "1.0.7": [
           "The link \"Privacy policy\" is a plain <a href> to https://richardelms.github.io/gta/privacy.html. Check that pressing it calls PokiSDK.openExternalLink()."
         ]
+      }
+    },
+    {
+      "id": "display.fits-frame",
+      "title": "The game fills its frame without scrolling at Poki's three desktop sizes and on a phone.",
+      "status": {
+        "1.0.4": "pass",
+        "1.0.5": "pass",
+        "1.0.6": "pass",
+        "1.0.7": "pass"
+      },
+      "findings": {
+        "1.0.4": [],
+        "1.0.5": [],
+        "1.0.6": [],
+        "1.0.7": []
       }
     },
     {
