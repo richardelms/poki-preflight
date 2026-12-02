@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sample game</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"></script>
+    <script src="./faults.js"></script>
+  </head>
+  <body>
+    <canvas id="stage" width="640" height="360"></canvas>
+    <div id="menu">
+      <h1>Sample game</h1>
+      <button id="play" type="button">Play</button>
+      <button id="watch" type="button"><span id="watchicon" aria-hidden="true">🎬</span> <span>Watch for 50 coins</span></button>
+      <p id="coins">Coins: 0</p>
+      <p id="note"></p>
+      <button id="privacy" class="link" type="button">Privacy policy</button>
+    </div>
+    <div id="paused" hidden>
+      <h1>Paused</h1>
+      <button id="resume" type="button">Resume</button>
+    </div>
+    <script src="./game.js"></script>
+  </body>
+</html>

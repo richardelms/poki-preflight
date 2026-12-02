@@ -1,0 +1,436 @@
+{
+  "game": "Crown City",
+  "versions": [
+    "1.0.4",
+    "1.0.5",
+    "1.0.6",
+    "1.0.7"
+  ],
+  "counts": {
+    "1.0.4": {
+      "fail": 6,
+      "warn": 3,
+      "review": 0,
+      "passed": 17,
+      "notChecked": 0
+    },
+    "1.0.5": {
+      "fail": 2,
+      "warn": 3,
+      "review": 0,
+      "passed": 20,
+      "notChecked": 0
+    },
+    "1.0.6": {
+      "fail": 1,
+      "warn": 0,
+      "review": 0,
+      "passed": 22,
+      "notChecked": 0
+    },
+    "1.0.7": {
+      "fail": 0,
+      "warn": 1,
+      "review": 0,
+      "passed": 22,
+      "notChecked": 0
+    }
+  },
+  "rules": [
+    {
+      "id": "sdk.loaded",
+      "title": "The game loads the Poki SDK.",
+      "status": {
+        "1.0.4": "pass",
+        "1.0.5": "pass",
+        "1.0.6": "pass",
+        "1.0.7": "pass"
+      },
+      "findings": {
+        "1.0.4": [],
+        "1.0.5": [],
+        "1.0.6": [],
+        "1.0.7": []
+      }
+    },
+    {
+      "id": "sdk.loading-finished",
+      "title": "gameLoadingFinished() is called once, when the game is ready to be played.",
+      "status": {
+        "1.0.4": "pass",
+        "1.0.5": "pass",
+        "1.0.6": "pass",
+        "1.0.7": "pass"
+      },
+      "findings": {
+        "1.0.4": [],
+        "1.0.5": [],
+        "1.0.6": [],
+        "1.0.7": []
+      }
+    },
+    {
+      "id": "sdk.gameplay-start-on-input",
+      "title": "The first gameplayStart() follows something the player did, never the page loading.",
+      "status": {
+        "1.0.4": "pass",
+        "1.0.5": "pass",
+        "1.0.6": "pass",
+        "1.0.7": "pass"
+      },
+      "findings": {
+        "1.0.4": [],
+        "1.0.5": [],
+        "1.0.6": [],
+        "1.0.7": []
+      }
+    },
+    {
+      "id": "sdk.no-repeated-events",
+      "title": "gameplayStart() and gameplayStop() alternate: neither is called twice in a row.",
+      "status": {
+        "1.0.4": "pass",
+        "1.0.5": "pass",
+        "1.0.6": "pass",
+        "1.0.7": "pass"
+      },
+      "findings": {
+        "1.0.4": [],
+        "1.0.5": [],
+        "1.0.6": [],
+        "1.0.7": []
+      }
+    },
+    {
+      "id": "sdk.no-rapid-restart",
+      "title": "gameplayStart() does not follow gameplayStop() within 50 ms.",
+      "status": {
+        "1.0.4": "pass",
+        "1.0.5": "pass",
+        "1.0.6": "pass",
+        "1.0.7": "pass"
+      },
+      "findings": {
+        "1.0.4": [],
+        "1.0.5": [],
+        "1.0.6": [],
+        "1.0.7": []
+      }
+    },
+    {
+      "id": "sdk.measure-arguments",
+      "title": "Every measure() call has arguments the SDK accepts.",
+      "status": {
+        "1.0.4": "pass",
+        "1.0.5": "pass",
+        "1.0.6": "pass",
+        "1.0.7": "pass"
+      },
+      "findings": {
+        "1.0.4": [],
+        "1.0.5": [],
+        "1.0.6": [],
+        "1.0.7": []
+      }
+    },
+    {
+      "id": "ads.break-before-resume",
+      "title": "When play resumes after a stop (unpause, respawn, next level, replay), a commercial break is asked for first.",
+      "status": {
+        "1.0.4": "fail",
+        "1.0.5": "pass",
+        "1.0.6": "pass",
+        "1.0.7": "pass"
+      },
+      "findings": {
+        "1.0.4": [
+          "Play resumed after a stop without asking for a commercial break."
+        ],
+        "1.0.5": [],
+        "1.0.6": [],
+        "1.0.7": []
+      }
+    },
+    {
+      "id": "ads.stop-before-break",
+      "title": "Play is stopped before a break is asked for.",
+      "status": {
+        "1.0.4": "pass",
+        "1.0.5": "pass",
+        "1.0.6": "pass",
+        "1.0.7": "pass"
+      },
+      "findings": {
+        "1.0.4": [],
+        "1.0.5": [],
+        "1.0.6": [],
+        "1.0.7": []
+      }
+    },
+    {
+      "id": "ads.no-events-during-break",
+      "title": "No gameplay events and no second break while a break is running.",
+      "status": {
+        "1.0.4": "pass",
+        "1.0.5": "pass",
+        "1.0.6": "pass",
+        "1.0.7": "pass"
+      },
+      "findings": {
+        "1.0.4": [],
+        "1.0.5": [],
+        "1.0.6": [],
+        "1.0.7": []
+      }
+    },
+    {
+      "id": "ads.silent-during-break",
+      "title": "The game makes no sound while an ad plays.",
+      "status": {
+        "1.0.4": "pass",
+        "1.0.5": "pass",
+        "1.0.6": "pass",
+        "1.0.7": "pass"
+      },
+      "findings": {
+        "1.0.4": [],
+        "1.0.5": [],
+        "1.0.6": [],
+        "1.0.7": []
+      }
+    },
+    {
+      "id": "rewarded.not-green",
+      "title": "A button that starts a rewarded ad is not green.",
+      "status": {
+        "1.0.4": "fail",
+        "1.0.5": "pass",
+        "1.0.6": "pass",
+        "1.0.7": "pass"
+      },
+      "findings": {
+        "1.0.4": [
+          "The rewarded button is green: #shopad \"Watch an ad for +150 coins\".",
+          "The rewarded button is green: #resultbonus \"🎬 Double your coins · +20\"."
+        ],
+        "1.0.5": [],
+        "1.0.6": [],
+        "1.0.7": []
+      }
+    },
+    {
+      "id": "rewarded.video-icon",
+      "title": "A button that starts a rewarded ad shows a video icon.",
+      "status": {
+        "1.0.4": "fail",
+        "1.0.5": "pass",
+        "1.0.6": "pass",
+        "1.0.7": "pass"
+      },
+      "findings": {
+        "1.0.4": [
+          "The rewarded button #shopad \"Watch an ad for +150 coins\" has no icon at all."
+        ],
+        "1.0.5": [],
+        "1.0.6": [],
+        "1.0.7": []
+      }
+    },
+    {
+      "id": "rewarded.no-fill-silent",
+      "title": "When no rewarded ad can be shown, the game gives no reward and shows no message about it.",
+      "status": {
+        "1.0.4": "fail",
+        "1.0.5": "fail",
+        "1.0.6": "pass",
+        "1.0.7": "pass"
+      },
+      "findings": {
+        "1.0.4": [
+          "After a rewarded ad with nothing to show, the game displayed: \"No ad available right now\"."
+        ],
+        "1.0.5": [
+          "After a rewarded ad with nothing to show, the game displayed: \"No ad available right now\"."
+        ],
+        "1.0.6": [],
+        "1.0.7": []
+      }
+    },
+    {
+      "id": "links.into-package",
+      "title": "No link a player can press opens a file from the game package.",
+      "status": {
+        "1.0.4": "fail",
+        "1.0.5": "fail",
+        "1.0.6": "fail",
+        "1.0.7": "pass"
+      },
+      "findings": {
+        "1.0.4": [
+          "The link \"Privacy policy\" opens ./privacy.html, a file inside the package."
+        ],
+        "1.0.5": [
+          "The link \"Privacy policy\" opens ./privacy.html, a file inside the package."
+        ],
+        "1.0.6": [
+          "The link \"Privacy policy\" opens ./privacy.html, a file inside the package."
+        ],
+        "1.0.7": []
+      }
+    },
+    {
+      "id": "links.external-via-sdk",
+      "title": "Links that leave the game open through PokiSDK.openExternalLink().",
+      "status": {
+        "1.0.4": "pass",
+        "1.0.5": "pass",
+        "1.0.6": "pass",
+        "1.0.7": "warn"
+      },
+      "findings": {
+        "1.0.4": [],
+        "1.0.5": [],
+        "1.0.6": [],
+        "1.0.7": [
+          "The link \"Privacy policy\" is a plain <a href> to https://richardelms.github.io/gta/privacy.html. Check that pressing it calls PokiSDK.openExternalLink()."
+        ]
+      }
+    },
+    {
+      "id": "ui.still-buttons",
+      "title": "Buttons do not pulse or move endlessly on menus, pause and results screens.",
+      "status": {
+        "1.0.4": "warn",
+        "1.0.5": "warn",
+        "1.0.6": "pass",
+        "1.0.7": "pass"
+      },
+      "findings": {
+        "1.0.4": [
+          "The button #resultshop \"SHOP\" animates endlessly while play is stopped (animation \"shopbeat\").",
+          "The button #resultshop \"SHOP\" animates endlessly while play is stopped (animation \"shoparrow\").",
+          "The button #resultbonus \"🎬 Double your coins · +20\" animates endlessly while play is stopped (animation \"bonusbeat\")."
+        ],
+        "1.0.5": [
+          "The button #resultshop \"SHOP\" animates endlessly while play is stopped (animation \"shopbeat\").",
+          "The button #resultshop \"SHOP\" animates endlessly while play is stopped (animation \"shoparrow\").",
+          "The button #resultbonus \"🎬 Double your coins · +20\" animates endlessly while play is stopped (animation \"bonusbeat\")."
+        ],
+        "1.0.6": [],
+        "1.0.7": []
+      }
+    },
+    {
+      "id": "package.index-html",
+      "title": "index.html is at the root of the package.",
+      "status": {
+        "1.0.4": "pass",
+        "1.0.5": "pass",
+        "1.0.6": "pass",
+        "1.0.7": "pass"
+      },
+      "findings": {
+        "1.0.4": [],
+        "1.0.5": [],
+        "1.0.6": [],
+        "1.0.7": []
+      }
+    },
+    {
+      "id": "package.no-dev-files",
+      "title": "No source maps, TypeScript sources or system files are in the package.",
+      "status": {
+        "1.0.4": "pass",
+        "1.0.5": "pass",
+        "1.0.6": "pass",
+        "1.0.7": "pass"
+      },
+      "findings": {
+        "1.0.4": [],
+        "1.0.5": [],
+        "1.0.6": [],
+        "1.0.7": []
+      }
+    },
+    {
+      "id": "package.relative-urls",
+      "title": "HTML and CSS refer to the package's files by relative paths.",
+      "status": {
+        "1.0.4": "pass",
+        "1.0.5": "pass",
+        "1.0.6": "pass",
+        "1.0.7": "pass"
+      },
+      "findings": {
+        "1.0.4": [],
+        "1.0.5": [],
+        "1.0.6": [],
+        "1.0.7": []
+      }
+    },
+    {
+      "id": "package.size",
+      "title": "The whole game is at most 8 MB and what loads before play is at most 5 MB.",
+      "status": {
+        "1.0.4": "pass",
+        "1.0.5": "pass",
+        "1.0.6": "pass",
+        "1.0.7": "pass"
+      },
+      "findings": {
+        "1.0.4": [],
+        "1.0.5": [],
+        "1.0.6": [],
+        "1.0.7": []
+      }
+    },
+    {
+      "id": "network.no-external-requests",
+      "title": "The game requests nothing from other hosts.",
+      "status": {
+        "1.0.4": "pass",
+        "1.0.5": "pass",
+        "1.0.6": "pass",
+        "1.0.7": "pass"
+      },
+      "findings": {
+        "1.0.4": [],
+        "1.0.5": [],
+        "1.0.6": [],
+        "1.0.7": []
+      }
+    },
+    {
+      "id": "runtime.no-errors",
+      "title": "The game throws no uncaught errors.",
+      "status": {
+        "1.0.4": "pass",
+        "1.0.5": "pass",
+        "1.0.6": "pass",
+        "1.0.7": "pass"
+      },
+      "findings": {
+        "1.0.4": [],
+        "1.0.5": [],
+        "1.0.6": [],
+        "1.0.7": []
+      }
+    },
+    {
+      "id": "storage.blocked-ok",
+      "title": "The game loads when the browser refuses storage.",
+      "status": {
+        "1.0.4": "pass",
+        "1.0.5": "pass",
+        "1.0.6": "pass",
+        "1.0.7": "pass"
+      },
+      "findings": {
+        "1.0.4": [],
+        "1.0.5": [],
+        "1.0.6": [],
+        "1.0.7": []
+      }
+    }
+  ]
+}

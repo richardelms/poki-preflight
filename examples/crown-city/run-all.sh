@@ -9,7 +9,7 @@ out="$root/.poki-preflight/crown-city"
 mkdir -p "$out"
 check() {
   zip=$(ls "$zips"/crown-city-poki-"$1"-single-player-*.zip | grep -v candidate | head -1)
-  (cd "$root" && pnpm -s cli check "$zip" --config "$here/poki-preflight.json" --out "$out/$1" --format json --quiet > "$out/$1.json")
+  (cd "$root" && ./node_modules/.bin/tsx src/cli.ts check "$zip" --config "$here/poki-preflight.json" --out "$out/$1" --quiet > /dev/null)
   echo "$1 done (exit $?)"
 }
 check 1.0.4 & check 1.0.5 & wait

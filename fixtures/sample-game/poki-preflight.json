@@ -1,0 +1,30 @@
+{
+  "build": ".",
+  "ready": [
+    { "click": { "selector": "#play" } },
+    { "waitForSdk": "gameplayStart", "timeoutMs": 3000 }
+  ],
+  "scenarios": [
+    {
+      "name": "pause and unpause",
+      "expect": "commercialBreak",
+      "steps": [
+        { "waitMs": 800 },
+        { "press": "Escape" },
+        { "waitFor": "#paused", "timeoutMs": 3000 },
+        { "click": { "selector": "#resume" } },
+        { "waitForBreakEnd": true },
+        { "waitMs": 300 }
+      ]
+    },
+    {
+      "name": "watch for coins",
+      "from": "menu",
+      "expect": "rewardedBreak",
+      "steps": [
+        { "click": { "selector": "#watch" } },
+        { "waitForSdk": "rewardedBreak", "timeoutMs": 3000 }
+      ]
+    }
+  ]
+}

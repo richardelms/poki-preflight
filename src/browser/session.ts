@@ -179,6 +179,8 @@ export class Session {
     } else if (method === 'Log.entryAdded' && params.entry.level === 'error') {
       // A blocked external request is already in the timeline as a request.
       if (/ERR_BLOCKED_BY_CLIENT/.test(params.entry.text)) return
+      // The browser asks for a favicon by itself; a game without one has done nothing wrong.
+      if (/favicon\.ico$/.test(String(params.entry.url ?? ''))) return
       this.note({ kind: 'error', name: 'log', detail: { message: `${String(params.entry.text)} ${String(params.entry.url ?? '')}`.trim().slice(0, 600) } })
     }
   }
