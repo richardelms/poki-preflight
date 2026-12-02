@@ -1,0 +1,37 @@
+{
+  "name": "poki-preflight",
+  "version": "0.0.0",
+  "description": "Check a web game build against Poki's rules before you upload it, with a fake Poki SDK in headless Chrome.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "poki-preflight": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "skill"
+  ],
+  "scripts": {
+    "cli": "tsx src/cli.ts",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@toon-format/toon": "^4.4.0",
+    "fflate": "^0.8.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "eslint": "^9.0.0",
+    "neostandard": "^0.14.1",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@11.24.0"
+}
