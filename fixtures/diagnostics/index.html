@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Diagnostic fixture</title><script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"></script></head><body><script src="./payload.js"></script><button id="play">Play</button><script>
+PokiSDK.init().then(() => setTimeout(() => { performance.mark('preflight:menu'); PokiSDK.gameLoadingFinished(); }, 120));
+document.getElementById('play').onclick = () => {
+  performance.mark('preflight:play'); PokiSDK.gameplayStart();
+  setTimeout(() => {
+    const start = performance.now(); while (performance.now() - start < 180) {}
+    performance.mark('preflight:playing');
+  }, 100);
+};
+</script></body></html>

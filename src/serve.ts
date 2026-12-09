@@ -53,14 +53,14 @@ export interface BuildServer {
   close: () => Promise<void>
 }
 
-export async function serveBuild (root: string, onServed: (served: Served) => void = () => {}): Promise<BuildServer> {
+export async function serveBuild (root: string, onServed: (served: Served) => void = () => {}, cacheable = false): Promise<BuildServer> {
   const folder = resolve(root)
   const base = '/games/preflight/build/'
   const server: Server = createServer((request, response) => {
     const at = Date.now()
     const pathname = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname)
     const send = (status: number, headers: Record<string, string> = {}, body: Buffer = Buffer.alloc(0)): void => {
-      response.writeHead(status, { 'Cache-Control': 'no-store', ...headers }).end(body)
+      response.writeHead(status, { 'Cache-Control': cacheable ? 'public, max-age=3600' : 'no-store', ...headers }).end(body)
       onServed({ path: pathname, bytes: body.length, at, status })
     }
     if (!pathname.startsWith(base)) { send(404); return }
@@ -78,7 +78,7 @@ export async function serveBuild (root: string, onServed: (served: Served) => vo
     headers['Content-Type'] = MIME[extension] ?? 'application/octet-stream'
     send(200, headers, readFileSync(file))
   })
-  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
+  await new Promise<void>((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve) })
   const address = server.address()
   if (address === null || typeof address === 'string') throw new Error('The build server did not start')
   const origin = `http://127.0.0.1:${address.port}`

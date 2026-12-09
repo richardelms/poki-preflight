@@ -93,7 +93,7 @@ export class Browser {
         const match = text.match(/DevTools listening on (ws:\/\/\S+)/)
         if (match?.[1] !== undefined) { clearTimeout(timer); resolve(match[1]) }
       })
-      chrome.on('exit', () => { clearTimeout(timer); reject(new Error('Chrome exited as it started')) })
+      chrome.on('exit', () => { clearTimeout(timer); reject(new Error('Chrome exited as it started: ' + text.slice(-2000))) })
     })
     const socket = new WebSocket(endpoint)
     await new Promise((resolve, reject) => {

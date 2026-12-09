@@ -143,6 +143,8 @@ export class Session {
 
   /** Opens the build. Poki passes a game its context in the query string, so one is given here too. */
   async navigate (): Promise<void> {
+    this.cursor = 0
+    this.timeline.events.length = 0
     this.opened = Date.now()
     await this.tab.send('Page.navigate', { url: `${this.server.url}?game_id=preflight&tag=preflight` })
   }
@@ -210,6 +212,11 @@ export class Session {
       this.note({ kind: 'request', name: 'external', detail: { url, type: String(params.resourceType ?? '').toLowerCase() } })
       await send('Fetch.failRequest', { errorReason: 'BlockedByClient' })
     }
+  }
+
+  /** Configure diagnostics before navigation without exposing the underlying tab. */
+  async diagnostics (method: string, params: Json = {}): Promise<Json> {
+    return await this.tab.send(method, params)
   }
 
   // ---------------------------------------------------------------- reading the page

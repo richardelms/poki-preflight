@@ -8,6 +8,8 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
+import { crownLoad } from './crown-load.js'
+import { profile, economics, envelope } from './diagnostics.js'
 import { Browser } from './browser/chrome.js'
 import { Session, sleep } from './browser/session.js'
 import { CONFIG_FILE, ConfigError, loadConfig } from './config.js'
@@ -28,6 +30,9 @@ Check a web game build against Poki's rules before uploading it.
 Usage
   poki-preflight check [build]     Run every rule against a build folder or ZIP.
   poki-preflight run [build]       Play one scenario and print what the game told the SDK.
+  poki-preflight performance [build]  Frame timing JSON; --runs 3 --seconds 5 --cpu 1 --slow
+  poki-preflight startup [build]      Startup milestones and resources JSON
+  poki-preflight economics file.json  Cost model from explicit assumptions
   poki-preflight rules             List every rule, where it comes from and how to fix it.
   poki-preflight init              Write a starter ${CONFIG_FILE}.
 
@@ -56,6 +61,14 @@ async function main (): Promise<number> {
     allowPositionals: true,
     options: {
       config: { type: 'string' },
+      runs: { type: 'string', default: '3' },
+      seconds: { type: 'string', default: '5' },
+      cpu: { type: 'string', default: '1' },
+      url: { type: 'string', default: 'ws://127.0.0.1:3001/ws' },
+      rooms: { type: 'string', default: '1' },
+      seats: { type: 'string', default: '1' },
+      warm: { type: 'boolean', default: false },
+      slow: { type: 'boolean', default: false },
       format: { type: 'string', default: 'toon' },
       out: { type: 'string', default: '.poki-preflight' },
       only: { type: 'string', multiple: true },
@@ -72,6 +85,26 @@ async function main (): Promise<number> {
   if (values.help || command === undefined || command === 'help') { process.stdout.write(HELP); return 0 }
 
   try {
+    if (command === 'crown-load') {
+      if (!buildArgument) throw new UsageError('Pass the Crown City checkout')
+      process.stdout.write(JSON.stringify(await crownLoad(buildArgument, values.url, Number(values.rooms), Number(values.seats), Number(values.seconds)), null, 2) + '\n')
+      return 0
+    }
+    if (command === 'economics') {
+      if (!buildArgument) throw new UsageError('Pass an assumptions JSON file')
+      const assumptions = JSON.parse(readFileSync(buildArgument, 'utf8'))
+      process.stdout.write(JSON.stringify(envelope(command, { assumptions, result: economics(assumptions) }), null, 2) + '\n')
+      return 0
+    }
+    if (command === 'performance' || command === 'startup') {
+      const loaded = loadConfig(values.config)
+      const source = buildArgument ?? (loaded.config.build ? resolve(loaded.dir, loaded.config.build) : undefined)
+      if (!source) throw new UsageError('Pass a build folder or ZIP')
+      const runs = Number(values.runs); const seconds = Number(values.seconds); const cpu = Number(values.cpu)
+      if (!Number.isInteger(runs) || runs < 1 || runs > 10 || !Number.isFinite(seconds) || seconds < 1 || seconds > 60 || !Number.isFinite(cpu) || cpu < 1 || cpu > 20) throw new UsageError('runs: 1–10, seconds: 1–60, cpu: 1–20')
+      process.stdout.write(JSON.stringify(await profile(command, source, loaded.config, { runs, seconds, cpu, slow: values.slow, warm: values.warm, scenario: values.only?.[0] }), null, 2) + '\n')
+      return 0
+    }
     if (command === 'rules') {
       process.stdout.write(render({ data: RULES.map(rule => ({ id: rule.id, rule: rule.title, source: rule.source, fix: rule.fix })), meta: { tool: 'poki-preflight', version: VERSION } }, format))
       return 0

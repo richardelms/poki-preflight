@@ -1,0 +1,8 @@
+{
+  "players": 100,
+  "capacity": 50,
+  "serverHourly": 0.1,
+  "gbHourly": 2,
+  "pricePerGB": 0.08,
+  "fixedMonthly": 10
+}

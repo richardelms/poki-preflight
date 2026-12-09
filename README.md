@@ -283,3 +283,7 @@ checks it clean, then turns each switch on and expects exactly that rule to trip
 ## Licence
 
 MIT
+
+## Part 2 tools
+
+`performance`, `startup`, `economics` and the loopback-only `crown-load` adapter are documented in [Diagnostics](docs/diagnostics.md). These commands emit versioned JSON for the separate interactive pages.
