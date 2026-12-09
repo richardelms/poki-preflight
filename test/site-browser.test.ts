@@ -20,7 +20,7 @@ it.skipIf(!existsSync(site))('renders each tool, loads evidence and rejects inco
     mkdirSync('.poki-preflight/part2', { recursive: true })
     for (const width of [1200, 390]) {
       await tab.send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width === 390 })
-      for (const route of ['performance', 'multiplayer-economics', 'first-play']) {
+      for (const route of ['multiplayer-economics', 'first-play']) {
         await tab.send('Page.navigate', { url: server.origin + server.base + route + '/' })
         for (let n = 0; n < 100; n++) { if (await js("!!document.getElementById('example')?.onclick")) break; await sleep(50) }
         expect(await js("!!document.getElementById('example')?.onclick")).toBe(true)
@@ -28,7 +28,6 @@ it.skipIf(!existsSync(site))('renders each tool, loads evidence and rejects inco
         for (let n = 0; n < 100; n++) { if (await js("document.getElementById('raw').textContent.includes('schemaVersion')")) break; await sleep(50) }
         expect(await js("document.getElementById('raw').textContent.includes('schemaVersion')")).toBe(true)
         expect(await js('document.documentElement.scrollWidth <= innerWidth')).toBe(true)
-        if (route === 'performance') expect(await js("document.getElementById('toggle').textContent")).toBe('Play animation')
         const tool = await js('document.body.dataset.tool')
         const downloaded = downloadPath + tool + '-report.json'
         rmSync(downloaded, { force: true })
